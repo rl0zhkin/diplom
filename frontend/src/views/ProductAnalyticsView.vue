@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { ApiError, http } from '../api/client'
+import DatePicker from '../components/DatePicker.vue'
 import type { ProductAnalytics, Sentiment } from '../api/types'
 
 const props = defineProps<{ productId: number }>()
@@ -19,13 +20,7 @@ const sentimentLabels: Record<Sentiment, string> = {
   negative: 'Отрицательный',
 }
 
-function toDisplay(iso: string): string {
-  const [year, month, day] = iso.split('-')
-  return day && month && year ? `${day}/${month}/${year}` : ''
-}
-
-function onDateChange(target: 'from' | 'to', event: Event) {
-  const iso = (event.target as HTMLInputElement).value
+function onDateChange(target: 'from' | 'to', iso: string) {
   if (target === 'from') dateFrom.value = iso
   else dateTo.value = iso
   load()
@@ -86,21 +81,11 @@ onMounted(load)
     <form class="period" @submit.prevent="load">
       <label>
         С даты
-        <span class="date-picker">
-          <span class="date-display" :class="{ placeholder: !dateFrom }">
-            {{ dateFrom ? toDisplay(dateFrom) : 'ДД/ММ/ГГГГ' }}
-          </span>
-          <input type="date" class="date-native" :value="dateFrom" @change="onDateChange('from', $event)" />
-        </span>
+        <DatePicker :model-value="dateFrom" @update:model-value="onDateChange('from', $event)" />
       </label>
       <label>
         По дату
-        <span class="date-picker">
-          <span class="date-display" :class="{ placeholder: !dateTo }">
-            {{ dateTo ? toDisplay(dateTo) : 'ДД/ММ/ГГГГ' }}
-          </span>
-          <input type="date" class="date-native" :value="dateTo" @change="onDateChange('to', $event)" />
-        </span>
+        <DatePicker :model-value="dateTo" @update:model-value="onDateChange('to', $event)" />
       </label>
       <button type="submit">Показать</button>
       <button type="button" class="ghost" @click="resetFilters">Сбросить фильтры</button>
@@ -229,43 +214,7 @@ input {
   border-radius: 6px;
   font-size: 14px;
 }
-.date-picker {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding: 7px 10px;
-  border: 1px solid #c3cad4;
-  border-radius: 6px;
-  font-size: 14px;
-  background: #fff;
-  min-height: 34px;
-  box-sizing: border-box;
-}
-.date-display {
-  color: #111827;
-}
-.date-display.placeholder {
-  color: #9ca3af;
-}
-.date-native {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  padding: 0;
-  border: none;
-  cursor: pointer;
-}
-.date-native::-webkit-calendar-picker-indicator {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  cursor: pointer;
-}
+
 button {
   padding: 8px 12px;
   border: none;
