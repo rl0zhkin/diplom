@@ -19,36 +19,25 @@ const sentimentLabels: Record<Sentiment, string> = {
   negative: 'Отрицательный',
 }
 
-function parseDate(value: string): { iso: string | null; invalid: boolean } {
-  const trimmed = value.trim()
-  if (!trimmed) return { iso: null, invalid: false }
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed)
-  if (!match) return { iso: null, invalid: true }
-  const [, day, month, year] = match
-  const date = new Date(Number(year), Number(month) - 1, Number(day))
-  if (
-    date.getFullYear() !== Number(year) ||
-    date.getMonth() !== Number(month) - 1 ||
-    date.getDate() !== Number(day)
-  ) {
-    return { iso: null, invalid: true }
-  }
-  return { iso: `${year}-${month}-${day}`, invalid: false }
+function toDisplay(iso: string): string {
+  const [year, month, day] = iso.split('-')
+  return day && month && year ? `${day}/${month}/${year}` : ''
+}
+
+function onDateChange(target: 'from' | 'to', event: Event) {
+  const iso = (event.target as HTMLInputElement).value
+  if (target === 'from') dateFrom.value = iso
+  else dateTo.value = iso
+  load()
 }
 
 async function load() {
-  const from = parseDate(dateFrom.value)
-  const to = parseDate(dateTo.value)
-  if (from.invalid || to.invalid) {
-    error.value = 'Укажите дату в формате ДД/ММ/ГГГГ.'
-    return
-  }
   loading.value = true
   error.value = null
   try {
     const params = new URLSearchParams()
-    if (from.iso) params.set('date_from', `${from.iso}T00:00:00`)
-    if (to.iso) params.set('date_to', `${to.iso}T23:59:59`)
+    if (dateFrom.value) params.set('date_from', `${dateFrom.value}T00:00:00`)
+    if (dateTo.value) params.set('date_to', `${dateTo.value}T23:59:59`)
     analytics.value = await http.get<ProductAnalytics>(
       `/products/${props.productId}/analytics?${params.toString()}`,
     )
@@ -97,11 +86,21 @@ onMounted(load)
     <form class="period" @submit.prevent="load">
       <label>
         С даты
-        <input v-model="dateFrom" type="text" placeholder="ДД/ММ/ГГГГ" inputmode="numeric" @change="load" />
+        <span class="date-picker">
+          <span class="date-display" :class="{ placeholder: !dateFrom }">
+            {{ dateFrom ? toDisplay(dateFrom) : 'ДД/ММ/ГГГГ' }}
+          </span>
+          <input type="date" class="date-native" :value="dateFrom" @change="onDateChange('from', $event)" />
+        </span>
       </label>
       <label>
         По дату
-        <input v-model="dateTo" type="text" placeholder="ДД/ММ/ГГГГ" inputmode="numeric" @change="load" />
+        <span class="date-picker">
+          <span class="date-display" :class="{ placeholder: !dateTo }">
+            {{ dateTo ? toDisplay(dateTo) : 'ДД/ММ/ГГГГ' }}
+          </span>
+          <input type="date" class="date-native" :value="dateTo" @change="onDateChange('to', $event)" />
+        </span>
       </label>
       <button type="submit">Показать</button>
       <button type="button" class="ghost" @click="resetFilters">Сбросить фильтры</button>
@@ -229,6 +228,43 @@ input {
   border: 1px solid #c3cad4;
   border-radius: 6px;
   font-size: 14px;
+}
+.date-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 7px 10px;
+  border: 1px solid #c3cad4;
+  border-radius: 6px;
+  font-size: 14px;
+  background: #fff;
+  min-height: 34px;
+  box-sizing: border-box;
+}
+.date-display {
+  color: #111827;
+}
+.date-display.placeholder {
+  color: #9ca3af;
+}
+.date-native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+.date-native::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
 }
 button {
   padding: 8px 12px;
