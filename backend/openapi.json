@@ -2241,12 +2241,12 @@
             "type": "array",
             "title": "Dynamics"
           },
-          "latest_reviews": {
+          "reviews": {
             "items": {
               "$ref": "#/components/schemas/Review"
             },
             "type": "array",
-            "title": "Latest Reviews"
+            "title": "Reviews"
           }
         },
         "type": "object",
@@ -2258,7 +2258,7 @@
           "sentiments",
           "themes",
           "dynamics",
-          "latest_reviews"
+          "reviews"
         ],
         "title": "ProductAnalytics"
       },

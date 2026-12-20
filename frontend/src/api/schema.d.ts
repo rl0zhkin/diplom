@@ -815,8 +815,8 @@ export interface components {
             themes: components["schemas"]["ThemeStat"][];
             /** Dynamics */
             dynamics: components["schemas"]["ProductDynamicsPoint"][];
-            /** Latest Reviews */
-            latest_reviews: components["schemas"]["Review"][];
+            /** Reviews */
+            reviews: components["schemas"]["Review"][];
         };
         /** ProductCreate */
         ProductCreate: {

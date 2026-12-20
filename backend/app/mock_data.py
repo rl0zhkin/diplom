@@ -100,7 +100,7 @@ def build_mock_product_analytics(
     summary: OwnProductSummary,
     date_from: datetime,
     date_to: datetime,
-    latest_reviews: list[Review],
+    reviews: list[Review],
 ) -> ProductAnalytics:
     """Return hardcoded mock analytics for an own product (UC-14). No real calculations."""
     stats = _MOCK_ANALYTICS.get(product.id)
@@ -139,7 +139,7 @@ def build_mock_product_analytics(
         sentiments=sentiments,
         themes=themes,
         dynamics=dynamics,
-        latest_reviews=latest_reviews,
+        reviews=reviews,
     )
 
 # (text, sentiment, themes, rating)

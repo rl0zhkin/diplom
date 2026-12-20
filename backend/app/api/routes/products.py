@@ -29,12 +29,14 @@ def get_product_analytics(
 
     end = _as_utc(date_to) if date_to is not None else datetime.now(timezone.utc)
     start = _as_utc(date_from) if date_from is not None else end - timedelta(days=89)
-    if start > end:
+    if date_from is not None and date_to is not None and start > end:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Дата начала периода позже даты окончания.",
         )
-    return store.product_analytics(product, start, end)
+    review_start = _as_utc(date_from) if date_from is not None else None
+    review_end = _as_utc(date_to) if date_to is not None else None
+    return store.product_analytics(product, start, end, review_start, review_end)
 
 
 def _as_utc(value: datetime) -> datetime:

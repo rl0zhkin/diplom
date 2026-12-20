@@ -6,18 +6,8 @@ import type { ProductAnalytics, Sentiment } from '../api/types'
 const props = defineProps<{ productId: number }>()
 const emit = defineEmits<{ back: [] }>()
 
-function isoDate(date: Date): string {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
-
-const defaultEnd = new Date()
-const defaultStart = new Date(defaultEnd.getTime() - 89 * 24 * 3600 * 1000)
-
-const dateFrom = ref(isoDate(defaultStart))
-const dateTo = ref(isoDate(defaultEnd))
+const dateFrom = ref('')
+const dateTo = ref('')
 
 const analytics = ref<ProductAnalytics | null>(null)
 const loading = ref(false)
@@ -191,10 +181,10 @@ onMounted(load)
           </tbody>
         </table>
 
-        <h3>Последние отзывы</h3>
-        <p v-if="analytics.latest_reviews.length === 0" class="muted">Отзывов нет.</p>
+        <h3>Отзывы по товару</h3>
+        <p v-if="analytics.reviews.length === 0" class="muted">Отзывов нет.</p>
         <ul class="list">
-          <li v-for="review in analytics.latest_reviews" :key="review.id" class="item">
+          <li v-for="review in analytics.reviews" :key="review.id" class="item">
             <div class="item-head">
               <span v-if="review.rating" class="rating">★ {{ review.rating }}</span>
               <span class="date">{{ formatDateTime(review.published_at) }}</span>

@@ -32,4 +32,4 @@ class ProductAnalytics(BaseModel):
     sentiments: list[SentimentShare]
     themes: list[ThemeStat]
     dynamics: list[ProductDynamicsPoint]
-    latest_reviews: list[Review]
+    reviews: list[Review]

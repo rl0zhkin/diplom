@@ -201,26 +201,29 @@ class Store:
         product: Product,
         date_from: datetime,
         date_to: datetime,
+        review_date_from: datetime | None = None,
+        review_date_to: datetime | None = None,
     ) -> ProductAnalytics:
-        # Latest reviews of the product for the period. No real calculations.
-        latest_reviews = sorted(
+        # All product reviews, or only the ones in the date filter. No real calculations.
+        reviews = sorted(
             (
                 r
                 for r in self.reviews
                 if r.product_id == product.id
                 and r.kind == "review"
-                and date_from <= r.published_at <= date_to
+                and (review_date_from is None or r.published_at >= review_date_from)
+                and (review_date_to is None or r.published_at <= review_date_to)
             ),
             key=lambda r: r.published_at,
             reverse=True,
-        )[:10]
+        )
 
         return build_mock_product_analytics(
             product,
             self.product_summary(product),
             date_from,
             date_to,
-            latest_reviews,
+            reviews,
         )
 
     # --- Reviews (UC-2, UC-3) ---
