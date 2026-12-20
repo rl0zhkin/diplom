@@ -6,22 +6,23 @@ import hashlib
 import secrets
 import threading
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
-from app.mock_data import build_mock_data
+from app.mock_data import (
+    build_mock_data,
+    build_mock_product_analytics,
+    build_mock_product_summary,
+    mock_analytics_themes,
+)
 from app.schemas import (
     Marketplace,
     OwnProductSummary,
-    Sentiment,
     Product,
     ProductAnalytics,
-    ProductDynamicsPoint,
     Review,
     ReviewAnalysis,
     Role,
-    SentimentShare,
     ThemeExamples,
-    ThemeStat,
     User,
 )
 
@@ -190,20 +191,12 @@ class Store:
         return sorted((p for p in self.products if p.own), key=lambda p: p.id)
 
     def product_summary(self, product: Product) -> OwnProductSummary:
-        marketplace_by_id = {m.id: m.name for m in self.marketplaces}
-        items = [r for r in self.reviews if r.product_id == product.id]
-        reviews = [r for r in items if r.kind == "review"]
-        ratings = [r.rating for r in reviews if r.rating is not None]
-        return OwnProductSummary(
-            id=product.id,
-            name=product.name,
-            marketplace=marketplace_by_id.get(product.marketplace_id, ""),
-            url=product.url,
-            rating=round(sum(ratings) / len(ratings), 2) if ratings else None,
-            reviews_count=len(reviews),
-            questions_count=sum(1 for r in items if r.kind == "question"),
-            last_review_at=max((r.published_at for r in reviews), default=None),
+        marketplace = next((m.name for m in self.marketplaces if m.id == product.marketplace_id), "")
+        last_review_at = max(
+            (r.published_at for r in self.reviews if r.product_id == product.id and r.kind == "review"),
+            default=None,
         )
+        return build_mock_product_summary(product, marketplace, last_review_at)
 
     def product_analytics(
         self,
@@ -211,84 +204,30 @@ class Store:
         date_from: datetime,
         date_to: datetime,
     ) -> ProductAnalytics:
-        items = [
-            r
-            for r in self.reviews
-            if r.product_id == product.id and r.kind == "review" and date_from <= r.published_at <= date_to
-        ]
-        total = len(items)
-        ratings = [r.rating for r in items if r.rating is not None]
-
-        sentiment_order = (Sentiment.POSITIVE, Sentiment.NEUTRAL, Sentiment.NEGATIVE)
-        sentiment_counts = {s: 0 for s in sentiment_order}
-        for r in items:
-            sentiment_counts[r.sentiment or Sentiment.NEUTRAL] += 1
-        sentiments = [
-            SentimentShare(
-                sentiment=s,
-                count=sentiment_counts[s],
-                share=round(sentiment_counts[s] / total, 4) if total else 0.0,
-            )
-            for s in sentiment_order
-        ]
-
-        theme_totals: dict[str, int] = {}
-        theme_negatives: dict[str, int] = {}
-        for r in items:
-            for theme in r.themes:
-                if theme in {"спам", "вопрос"}:
-                    continue
-                theme_totals[theme] = theme_totals.get(theme, 0) + 1
-                if r.sentiment == Sentiment.NEGATIVE:
-                    theme_negatives[theme] = theme_negatives.get(theme, 0) + 1
-        ordered_themes = sorted(theme_totals, key=lambda t: (-theme_totals[t], t))
-        themes = [
-            ThemeStat(
-                theme=theme,
-                count=theme_totals[theme],
-                share=round(theme_totals[theme] / total, 4) if total else 0.0,
-                negative_share=round(theme_negatives.get(theme, 0) / theme_totals[theme], 4),
-            )
-            for theme in ordered_themes
-        ]
-
-        buckets: dict[date, list[Review]] = {}
-        for r in items:
-            day = r.published_at.astimezone(timezone.utc).date()
-            week_start = day - timedelta(days=day.weekday())
-            buckets.setdefault(week_start, []).append(r)
-        dynamics = []
-        for week_start in sorted(buckets):
-            bucket = buckets[week_start]
-            bucket_ratings = [r.rating for r in bucket if r.rating is not None]
-            dynamics.append(
-                ProductDynamicsPoint(
-                    period_start=week_start,
-                    reviews_count=len(bucket),
-                    average_rating=round(sum(bucket_ratings) / len(bucket_ratings), 2) if bucket_ratings else None,
-                )
-            )
-
+        # Only pick mock reviews as examples for the mock themes. No real calculations.
         examples = []
-        for theme in ordered_themes[:5]:
+        for theme in mock_analytics_themes(product.id)[:5]:
             theme_reviews = sorted(
-                (r for r in items if theme in r.themes and not r.suspicious),
+                (
+                    r
+                    for r in self.reviews
+                    if r.product_id == product.id
+                    and r.kind == "review"
+                    and theme in r.themes
+                    and not r.suspicious
+                ),
                 key=lambda r: r.published_at,
                 reverse=True,
             )[:3]
             if theme_reviews:
                 examples.append(ThemeExamples(theme=theme, reviews=theme_reviews))
 
-        return ProductAnalytics(
-            product=self.product_summary(product),
-            date_from=date_from,
-            date_to=date_to,
-            total_reviews=total,
-            average_rating=round(sum(ratings) / len(ratings), 2) if ratings else None,
-            sentiments=sentiments,
-            themes=themes,
-            dynamics=dynamics,
-            examples=examples,
+        return build_mock_product_analytics(
+            product,
+            self.product_summary(product),
+            date_from,
+            date_to,
+            examples,
         )
 
     # --- Reviews (UC-2, UC-3) ---
