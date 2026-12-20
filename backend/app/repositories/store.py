@@ -125,7 +125,7 @@ class Store:
         with self.lock:
             self.tokens.pop(token, None)
 
-    # --- Users (UC-8) ---
+    # --- Users (UC-7) ---
     def list_users(self) -> list[User]:
         with self.lock:
             return [r.user for r in sorted(self.users.values(), key=lambda r: r.user.id)]
@@ -181,7 +181,7 @@ class Store:
         for token in [t for t, (uid, _) in self.tokens.items() if uid == user_id]:
             self.tokens.pop(token, None)
 
-    # --- Products (UC-14, UC-15) ---
+    # --- Products (UC-13, UC-14) ---
     def product_by_id(self, product_id: int) -> Product | None:
         return next((p for p in self.products if p.id == product_id), None)
 

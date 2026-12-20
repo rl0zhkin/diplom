@@ -150,7 +150,7 @@ export interface paths {
         };
         /**
          * Get Review Analysis
-         * @description Return sentiment and themes of one review (UC-4).
+         * @description Return sentiment and themes of one review.
          */
         get: operations["get_review_analysis_api_reviews__review_id__analysis_get"];
         put?: never;
@@ -170,7 +170,7 @@ export interface paths {
         };
         /**
          * List Own Products
-         * @description List the seller own products (UC-14).
+         * @description List the seller own products (UC-13).
          */
         get: operations["list_own_products_api_products_get"];
         put?: never;
@@ -190,7 +190,7 @@ export interface paths {
         };
         /**
          * Get Product Analytics
-         * @description Detailed analytics of one own product for a period (UC-15).
+         * @description Detailed analytics of one own product for a period (UC-14).
          */
         get: operations["get_product_analytics_api_products__product_id__analytics_get"];
         put?: never;
@@ -210,7 +210,7 @@ export interface paths {
         };
         /**
          * Get Summary
-         * @description Sentiment shares and frequent themes for a product and period (UC-4). TODO: implement.
+         * @description Sentiment shares and frequent themes for a product and period. TODO: implement.
          */
         get: operations["get_summary_api_analytics_summary_get"];
         put?: never;
@@ -230,7 +230,7 @@ export interface paths {
         };
         /**
          * Comparison
-         * @description Compare prices, ratings, assortment and review counts with competitors (UC-5). TODO: implement.
+         * @description Compare prices, ratings, assortment and review counts with competitors (UC-4). TODO: implement.
          */
         get: operations["comparison_api_competitors_comparison_get"];
         put?: never;
@@ -250,7 +250,7 @@ export interface paths {
         };
         /**
          * Price History
-         * @description Return price history of a product (UC-5). TODO: implement.
+         * @description Return price history of a product (UC-4). TODO: implement.
          */
         get: operations["price_history_api_competitors_prices__product_id__get"];
         put?: never;
@@ -270,7 +270,7 @@ export interface paths {
         };
         /**
          * List Trends
-         * @description List detected trends (UC-6). TODO: implement.
+         * @description List detected trends (UC-5). TODO: implement.
          */
         get: operations["list_trends_api_trends_get"];
         put?: never;
@@ -290,7 +290,7 @@ export interface paths {
         };
         /**
          * List Anomalies
-         * @description List anomalies found by thresholds (UC-6). TODO: implement.
+         * @description List anomalies found by thresholds (UC-5). TODO: implement.
          */
         get: operations["list_anomalies_api_trends_anomalies_get"];
         put?: never;
@@ -312,7 +312,7 @@ export interface paths {
         put?: never;
         /**
          * Create Report
-         * @description Build a report in CSV, Excel or PDF (UC-13). TODO: implement.
+         * @description Build a report in CSV, Excel or PDF (UC-12). TODO: implement.
          */
         post: operations["create_report_api_reports_post"];
         delete?: never;
@@ -330,7 +330,7 @@ export interface paths {
         };
         /**
          * Download Report
-         * @description Download a ready report file (UC-13). TODO: implement.
+         * @description Download a ready report file (UC-12). TODO: implement.
          */
         get: operations["download_report_api_reports__report_id__download_get"];
         put?: never;
@@ -350,7 +350,7 @@ export interface paths {
         };
         /**
          * List Notifications
-         * @description Return notification log of the current user (UC-11). TODO: implement.
+         * @description Return notification log of the current user (UC-10). TODO: implement.
          */
         get: operations["list_notifications_api_notifications_get"];
         put?: never;
@@ -370,7 +370,7 @@ export interface paths {
         };
         /**
          * List Rules
-         * @description Return notification rules (UC-11). TODO: implement.
+         * @description Return notification rules (UC-10). TODO: implement.
          */
         get: operations["list_rules_api_notifications_rules_get"];
         put?: never;
@@ -396,7 +396,7 @@ export interface paths {
         head?: never;
         /**
          * Update Rule
-         * @description Change notification rules (UC-11). TODO: implement.
+         * @description Change notification rules (UC-10). TODO: implement.
          */
         patch: operations["update_rule_api_notifications_rules__rule_id__patch"];
         trace?: never;
@@ -410,13 +410,13 @@ export interface paths {
         };
         /**
          * List Users
-         * @description List users (UC-8).
+         * @description List users (UC-7).
          */
         get: operations["list_users_api_admin_users_get"];
         put?: never;
         /**
          * Create User
-         * @description Create a user (UC-8).
+         * @description Create a user (UC-7).
          */
         post: operations["create_user_api_admin_users_post"];
         delete?: never;
@@ -437,14 +437,14 @@ export interface paths {
         post?: never;
         /**
          * Delete User
-         * @description Delete a user (UC-8).
+         * @description Delete a user (UC-7).
          */
         delete: operations["delete_user_api_admin_users__user_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update User
-         * @description Change role, block or unblock a user (UC-8).
+         * @description Change role, block or unblock a user (UC-7).
          */
         patch: operations["update_user_api_admin_users__user_id__patch"];
         trace?: never;
@@ -458,13 +458,13 @@ export interface paths {
         };
         /**
          * List Marketplaces
-         * @description List marketplaces (UC-7). TODO: implement.
+         * @description List marketplaces (UC-6). TODO: implement.
          */
         get: operations["list_marketplaces_api_admin_marketplaces_get"];
         put?: never;
         /**
          * Create Marketplace
-         * @description Add a marketplace as a data source (UC-7). TODO: implement.
+         * @description Add a marketplace as a data source (UC-6). TODO: implement.
          */
         post: operations["create_marketplace_api_admin_marketplaces_post"];
         delete?: never;
@@ -482,13 +482,13 @@ export interface paths {
         };
         /**
          * List Products
-         * @description List own products and competitors (UC-7). TODO: implement.
+         * @description List own products and competitors (UC-6). TODO: implement.
          */
         get: operations["list_products_api_admin_products_get"];
         put?: never;
         /**
          * Create Product
-         * @description Add an own product or a competitor (UC-7). TODO: implement.
+         * @description Add an own product or a competitor (UC-6). TODO: implement.
          */
         post: operations["create_product_api_admin_products_post"];
         delete?: never;
@@ -506,7 +506,7 @@ export interface paths {
         };
         /**
          * List Monitoring Rules
-         * @description List monitoring rules (UC-7). TODO: implement.
+         * @description List monitoring rules (UC-6). TODO: implement.
          */
         get: operations["list_monitoring_rules_api_admin_monitoring_rules_get"];
         put?: never;
@@ -532,7 +532,7 @@ export interface paths {
         head?: never;
         /**
          * Update Monitoring Rule
-         * @description Change a monitoring rule (UC-7). TODO: implement.
+         * @description Change a monitoring rule (UC-6). TODO: implement.
          */
         patch: operations["update_monitoring_rule_api_admin_monitoring_rules__rule_id__patch"];
         trace?: never;

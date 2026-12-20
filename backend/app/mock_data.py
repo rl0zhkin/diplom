@@ -19,14 +19,14 @@ from app.schemas import (
 
 Theme = str
 
-# Precomputed mock cards for own products (UC-14). Values are hardcoded, not calculated.
+# Precomputed mock cards for own products (UC-13). Values are hardcoded, not calculated.
 _MOCK_PRODUCT_STATS: dict[int, tuple[float, int, int]] = {
     1: (4.7, 128, 14),
     2: (4.2, 96, 9),
     3: (4.5, 74, 11),
 }
 
-# Precomputed mock analytics per own product (UC-15).
+# Precomputed mock analytics per own product (UC-14).
 # (theme, count, share, negative_share)
 _MOCK_ANALYTICS: dict[int, dict[str, object]] = {
     1: {
@@ -73,7 +73,7 @@ def build_mock_product_summary(
     marketplace: str,
     last_review_at: datetime | None,
 ) -> OwnProductSummary:
-    """Return a hardcoded mock card for an own product (UC-14)."""
+    """Return a hardcoded mock card for an own product (UC-13)."""
     rating, reviews_count, questions_count = _MOCK_PRODUCT_STATS.get(product.id, (4.0, 0, 0))
     return OwnProductSummary(
         id=product.id,
@@ -102,7 +102,7 @@ def build_mock_product_analytics(
     date_to: datetime,
     latest_reviews: list[Review],
 ) -> ProductAnalytics:
-    """Return hardcoded mock analytics for an own product (UC-15). No real calculations."""
+    """Return hardcoded mock analytics for an own product (UC-14). No real calculations."""
     stats = _MOCK_ANALYTICS.get(product.id)
     if stats is None:
         stats = {"total_reviews": 0, "average_rating": None, "sentiments": [], "themes": []}

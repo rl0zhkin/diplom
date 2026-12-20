@@ -15,5 +15,5 @@ def get_summary(
     date_to: datetime = Query(...),
     user: User = Depends(get_current_user),
 ) -> AnalyticsSummary:
-    """Sentiment shares and frequent themes for a product and period (UC-4). TODO: implement."""
+    """Sentiment shares and frequent themes for a product and period. TODO: implement."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")

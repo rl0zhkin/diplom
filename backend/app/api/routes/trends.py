@@ -11,7 +11,7 @@ def list_trends(
     product_id: int | None = None,
     user: User = Depends(get_current_user),
 ) -> list[Trend]:
-    """List detected trends (UC-6). TODO: implement."""
+    """List detected trends (UC-5). TODO: implement."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
@@ -20,5 +20,5 @@ def list_anomalies(
     product_id: int | None = None,
     user: User = Depends(get_current_user),
 ) -> list[Anomaly]:
-    """List anomalies found by thresholds (UC-6). TODO: implement."""
+    """List anomalies found by thresholds (UC-5). TODO: implement."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")

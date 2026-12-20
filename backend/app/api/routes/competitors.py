@@ -14,7 +14,7 @@ def comparison(
     date_to: datetime | None = None,
     user: User = Depends(get_current_user),
 ) -> list[ComparisonRow]:
-    """Compare prices, ratings, assortment and review counts with competitors (UC-5). TODO: implement."""
+    """Compare prices, ratings, assortment and review counts with competitors (UC-4). TODO: implement."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
@@ -23,5 +23,5 @@ def price_history(
     product_id: int,
     user: User = Depends(get_current_user),
 ) -> list[PricePoint]:
-    """Return price history of a product (UC-5). TODO: implement."""
+    """Return price history of a product (UC-4). TODO: implement."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")

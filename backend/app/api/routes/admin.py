@@ -19,16 +19,16 @@ router = APIRouter()
 admin_only = [Depends(require_role(Role.ADMIN))]
 
 
-# --- Users (UC-8) ---
+# --- Users (UC-7) ---
 @router.get("/users", response_model=list[User], dependencies=admin_only)
 def list_users() -> list[User]:
-    """List users (UC-8)."""
+    """List users (UC-7)."""
     return store.list_users()
 
 
 @router.post("/users", response_model=User, status_code=status.HTTP_201_CREATED, dependencies=admin_only)
 def create_user(payload: UserCreate, admin: User = Depends(require_role(Role.ADMIN))) -> User:
-    """Create a user (UC-8)."""
+    """Create a user (UC-7)."""
     try:
         return store.create_user(payload.login, payload.password, payload.role)
     except ConflictError as exc:
@@ -41,7 +41,7 @@ def update_user(
     payload: UserUpdate,
     admin: User = Depends(require_role(Role.ADMIN)),
 ) -> User:
-    """Change role, block or unblock a user (UC-8)."""
+    """Change role, block or unblock a user (UC-7)."""
     if user_id == admin.id and (payload.active is False or payload.role == Role.USER):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -60,7 +60,7 @@ def update_user(
 
 @router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=admin_only)
 def delete_user(user_id: int, admin: User = Depends(require_role(Role.ADMIN))) -> Response:
-    """Delete a user (UC-8)."""
+    """Delete a user (UC-7)."""
     if user_id == admin.id:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Нельзя удалить самого себя.")
     try:
@@ -70,10 +70,10 @@ def delete_user(user_id: int, admin: User = Depends(require_role(Role.ADMIN))) -
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-# --- Data sources and monitoring rules (UC-7) ---
+# --- Data sources and monitoring rules (UC-6) ---
 @router.get("/marketplaces", response_model=list[Marketplace], dependencies=admin_only)
 def list_marketplaces() -> list[Marketplace]:
-    """List marketplaces (UC-7). TODO: implement."""
+    """List marketplaces (UC-6). TODO: implement."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
@@ -84,13 +84,13 @@ def list_marketplaces() -> list[Marketplace]:
     dependencies=admin_only,
 )
 def create_marketplace(payload: MarketplaceCreate) -> Marketplace:
-    """Add a marketplace as a data source (UC-7). TODO: implement."""
+    """Add a marketplace as a data source (UC-6). TODO: implement."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 @router.get("/products", response_model=list[Product], dependencies=admin_only)
 def list_products() -> list[Product]:
-    """List own products and competitors (UC-7). TODO: implement."""
+    """List own products and competitors (UC-6). TODO: implement."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
@@ -101,17 +101,17 @@ def list_products() -> list[Product]:
     dependencies=admin_only,
 )
 def create_product(payload: ProductCreate) -> Product:
-    """Add an own product or a competitor (UC-7). TODO: implement."""
+    """Add an own product or a competitor (UC-6). TODO: implement."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 @router.get("/monitoring-rules", response_model=list[MonitoringRule], dependencies=admin_only)
 def list_monitoring_rules() -> list[MonitoringRule]:
-    """List monitoring rules (UC-7). TODO: implement."""
+    """List monitoring rules (UC-6). TODO: implement."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
 @router.patch("/monitoring-rules/{rule_id}", response_model=MonitoringRule, dependencies=admin_only)
 def update_monitoring_rule(rule_id: int, payload: MonitoringRuleUpdate) -> MonitoringRule:
-    """Change a monitoring rule (UC-7). TODO: implement."""
+    """Change a monitoring rule (UC-6). TODO: implement."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")

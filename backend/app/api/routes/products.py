@@ -11,7 +11,7 @@ router = APIRouter()
 
 @router.get("", response_model=list[OwnProductSummary])
 def list_own_products(user: User = Depends(get_current_user)) -> list[OwnProductSummary]:
-    """List the seller own products (UC-14)."""
+    """List the seller own products (UC-13)."""
     return [store.product_summary(p) for p in store.own_products()]
 
 
@@ -22,7 +22,7 @@ def get_product_analytics(
     date_to: datetime | None = None,
     user: User = Depends(get_current_user),
 ) -> ProductAnalytics:
-    """Detailed analytics of one own product for a period (UC-15)."""
+    """Detailed analytics of one own product for a period (UC-14)."""
     product = store.product_by_id(product_id)
     if product is None or not product.own:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Товар не найден.")

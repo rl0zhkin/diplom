@@ -11,7 +11,7 @@ def create_report(
     payload: ReportRequest,
     user: User = Depends(get_current_user),
 ) -> ReportInfo:
-    """Build a report in CSV, Excel or PDF (UC-13). TODO: implement."""
+    """Build a report in CSV, Excel or PDF (UC-12). TODO: implement."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 
 
@@ -20,5 +20,5 @@ def download_report(
     report_id: int,
     user: User = Depends(get_current_user),
 ) -> None:
-    """Download a ready report file (UC-13). TODO: implement."""
+    """Download a ready report file (UC-12). TODO: implement."""
     raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")

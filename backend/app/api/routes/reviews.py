@@ -120,7 +120,7 @@ def get_review(review_id: int, user: User = Depends(get_current_user)) -> Review
 
 @router.get("/{review_id}/analysis", response_model=ReviewAnalysis)
 def get_review_analysis(review_id: int, user: User = Depends(get_current_user)) -> ReviewAnalysis:
-    """Return sentiment and themes of one review (UC-4)."""
+    """Return sentiment and themes of one review."""
     review = store.review_by_id(review_id)
     if review is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Отзыв не найден.")

@@ -449,7 +449,7 @@
           "reviews"
         ],
         "summary": "Get Review Analysis",
-        "description": "Return sentiment and themes of one review (UC-4).",
+        "description": "Return sentiment and themes of one review.",
         "operationId": "get_review_analysis_api_reviews__review_id__analysis_get",
         "security": [
           {
@@ -497,7 +497,7 @@
           "products"
         ],
         "summary": "List Own Products",
-        "description": "List the seller own products (UC-14).",
+        "description": "List the seller own products (UC-13).",
         "operationId": "list_own_products_api_products_get",
         "responses": {
           "200": {
@@ -528,7 +528,7 @@
           "products"
         ],
         "summary": "Get Product Analytics",
-        "description": "Detailed analytics of one own product for a period (UC-15).",
+        "description": "Detailed analytics of one own product for a period (UC-14).",
         "operationId": "get_product_analytics_api_products__product_id__analytics_get",
         "security": [
           {
@@ -610,7 +610,7 @@
           "analytics"
         ],
         "summary": "Get Summary",
-        "description": "Sentiment shares and frequent themes for a product and period (UC-4). TODO: implement.",
+        "description": "Sentiment shares and frequent themes for a product and period. TODO: implement.",
         "operationId": "get_summary_api_analytics_summary_get",
         "security": [
           {
@@ -678,7 +678,7 @@
           "competitors"
         ],
         "summary": "Comparison",
-        "description": "Compare prices, ratings, assortment and review counts with competitors (UC-5). TODO: implement.",
+        "description": "Compare prices, ratings, assortment and review counts with competitors (UC-4). TODO: implement.",
         "operationId": "comparison_api_competitors_comparison_get",
         "security": [
           {
@@ -755,7 +755,7 @@
           "competitors"
         ],
         "summary": "Price History",
-        "description": "Return price history of a product (UC-5). TODO: implement.",
+        "description": "Return price history of a product (UC-4). TODO: implement.",
         "operationId": "price_history_api_competitors_prices__product_id__get",
         "security": [
           {
@@ -807,7 +807,7 @@
           "trends"
         ],
         "summary": "List Trends",
-        "description": "List detected trends (UC-6). TODO: implement.",
+        "description": "List detected trends (UC-5). TODO: implement.",
         "operationId": "list_trends_api_trends_get",
         "security": [
           {
@@ -866,7 +866,7 @@
           "trends"
         ],
         "summary": "List Anomalies",
-        "description": "List anomalies found by thresholds (UC-6). TODO: implement.",
+        "description": "List anomalies found by thresholds (UC-5). TODO: implement.",
         "operationId": "list_anomalies_api_trends_anomalies_get",
         "security": [
           {
@@ -925,7 +925,7 @@
           "reports"
         ],
         "summary": "Create Report",
-        "description": "Build a report in CSV, Excel or PDF (UC-13). TODO: implement.",
+        "description": "Build a report in CSV, Excel or PDF (UC-12). TODO: implement.",
         "operationId": "create_report_api_reports_post",
         "requestBody": {
           "content": {
@@ -972,7 +972,7 @@
           "reports"
         ],
         "summary": "Download Report",
-        "description": "Download a ready report file (UC-13). TODO: implement.",
+        "description": "Download a ready report file (UC-12). TODO: implement.",
         "operationId": "download_report_api_reports__report_id__download_get",
         "security": [
           {
@@ -1018,7 +1018,7 @@
           "notifications"
         ],
         "summary": "List Notifications",
-        "description": "Return notification log of the current user (UC-11). TODO: implement.",
+        "description": "Return notification log of the current user (UC-10). TODO: implement.",
         "operationId": "list_notifications_api_notifications_get",
         "responses": {
           "200": {
@@ -1049,7 +1049,7 @@
           "notifications"
         ],
         "summary": "List Rules",
-        "description": "Return notification rules (UC-11). TODO: implement.",
+        "description": "Return notification rules (UC-10). TODO: implement.",
         "operationId": "list_rules_api_notifications_rules_get",
         "responses": {
           "200": {
@@ -1080,7 +1080,7 @@
           "notifications"
         ],
         "summary": "Update Rule",
-        "description": "Change notification rules (UC-11). TODO: implement.",
+        "description": "Change notification rules (UC-10). TODO: implement.",
         "operationId": "update_rule_api_notifications_rules__rule_id__patch",
         "security": [
           {
@@ -1138,7 +1138,7 @@
           "admin"
         ],
         "summary": "List Users",
-        "description": "List users (UC-8).",
+        "description": "List users (UC-7).",
         "operationId": "list_users_api_admin_users_get",
         "responses": {
           "200": {
@@ -1167,7 +1167,7 @@
           "admin"
         ],
         "summary": "Create User",
-        "description": "Create a user (UC-8).",
+        "description": "Create a user (UC-7).",
         "operationId": "create_user_api_admin_users_post",
         "requestBody": {
           "content": {
@@ -1214,7 +1214,7 @@
           "admin"
         ],
         "summary": "Update User",
-        "description": "Change role, block or unblock a user (UC-8).",
+        "description": "Change role, block or unblock a user (UC-7).",
         "operationId": "update_user_api_admin_users__user_id__patch",
         "security": [
           {
@@ -1270,7 +1270,7 @@
           "admin"
         ],
         "summary": "Delete User",
-        "description": "Delete a user (UC-8).",
+        "description": "Delete a user (UC-7).",
         "operationId": "delete_user_api_admin_users__user_id__delete",
         "security": [
           {
@@ -1311,7 +1311,7 @@
           "admin"
         ],
         "summary": "List Marketplaces",
-        "description": "List marketplaces (UC-7). TODO: implement.",
+        "description": "List marketplaces (UC-6). TODO: implement.",
         "operationId": "list_marketplaces_api_admin_marketplaces_get",
         "responses": {
           "200": {
@@ -1340,7 +1340,7 @@
           "admin"
         ],
         "summary": "Create Marketplace",
-        "description": "Add a marketplace as a data source (UC-7). TODO: implement.",
+        "description": "Add a marketplace as a data source (UC-6). TODO: implement.",
         "operationId": "create_marketplace_api_admin_marketplaces_post",
         "requestBody": {
           "content": {
@@ -1387,7 +1387,7 @@
           "admin"
         ],
         "summary": "List Products",
-        "description": "List own products and competitors (UC-7). TODO: implement.",
+        "description": "List own products and competitors (UC-6). TODO: implement.",
         "operationId": "list_products_api_admin_products_get",
         "responses": {
           "200": {
@@ -1416,7 +1416,7 @@
           "admin"
         ],
         "summary": "Create Product",
-        "description": "Add an own product or a competitor (UC-7). TODO: implement.",
+        "description": "Add an own product or a competitor (UC-6). TODO: implement.",
         "operationId": "create_product_api_admin_products_post",
         "requestBody": {
           "content": {
@@ -1463,7 +1463,7 @@
           "admin"
         ],
         "summary": "List Monitoring Rules",
-        "description": "List monitoring rules (UC-7). TODO: implement.",
+        "description": "List monitoring rules (UC-6). TODO: implement.",
         "operationId": "list_monitoring_rules_api_admin_monitoring_rules_get",
         "responses": {
           "200": {
@@ -1494,7 +1494,7 @@
           "admin"
         ],
         "summary": "Update Monitoring Rule",
-        "description": "Change a monitoring rule (UC-7). TODO: implement.",
+        "description": "Change a monitoring rule (UC-6). TODO: implement.",
         "operationId": "update_monitoring_rule_api_admin_monitoring_rules__rule_id__patch",
         "security": [
           {
