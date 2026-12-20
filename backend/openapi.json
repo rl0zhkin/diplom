@@ -2241,12 +2241,12 @@
             "type": "array",
             "title": "Dynamics"
           },
-          "examples": {
+          "latest_reviews": {
             "items": {
-              "$ref": "#/components/schemas/ThemeExamples"
+              "$ref": "#/components/schemas/Review"
             },
             "type": "array",
-            "title": "Examples"
+            "title": "Latest Reviews"
           }
         },
         "type": "object",
@@ -2258,7 +2258,7 @@
           "sentiments",
           "themes",
           "dynamics",
-          "examples"
+          "latest_reviews"
         ],
         "title": "ProductAnalytics"
       },
@@ -2707,27 +2707,6 @@
           "share"
         ],
         "title": "SentimentShare"
-      },
-      "ThemeExamples": {
-        "properties": {
-          "theme": {
-            "type": "string",
-            "title": "Theme"
-          },
-          "reviews": {
-            "items": {
-              "$ref": "#/components/schemas/Review"
-            },
-            "type": "array",
-            "title": "Reviews"
-          }
-        },
-        "type": "object",
-        "required": [
-          "theme",
-          "reviews"
-        ],
-        "title": "ThemeExamples"
       },
       "ThemeStat": {
         "properties": {

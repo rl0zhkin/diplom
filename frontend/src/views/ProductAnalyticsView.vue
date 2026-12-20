@@ -191,21 +191,18 @@ onMounted(load)
           </tbody>
         </table>
 
-        <h3>Примеры отзывов по темам</h3>
-        <p v-if="analytics.examples.length === 0" class="muted">Примеров нет.</p>
-        <div v-for="group in analytics.examples" :key="group.theme" class="examples">
-          <h4>{{ group.theme }}</h4>
-          <ul class="list">
-            <li v-for="review in group.reviews" :key="review.id" class="item">
-              <div class="item-head">
-                <span v-if="review.rating" class="rating">★ {{ review.rating }}</span>
-                <span class="date">{{ formatDateTime(review.published_at) }}</span>
-              </div>
-              <p class="text">{{ review.text }}</p>
-              <span class="muted">{{ review.author ?? 'Аноним' }}</span>
-            </li>
-          </ul>
-        </div>
+        <h3>Последние отзывы</h3>
+        <p v-if="analytics.latest_reviews.length === 0" class="muted">Отзывов нет.</p>
+        <ul class="list">
+          <li v-for="review in analytics.latest_reviews" :key="review.id" class="item">
+            <div class="item-head">
+              <span v-if="review.rating" class="rating">★ {{ review.rating }}</span>
+              <span class="date">{{ formatDateTime(review.published_at) }}</span>
+            </div>
+            <p class="text">{{ review.text }}</p>
+            <span class="muted">{{ review.author ?? 'Аноним' }}</span>
+          </li>
+        </ul>
       </template>
     </template>
   </section>
@@ -340,9 +337,6 @@ button.ghost {
   text-align: left;
   padding: 8px 10px;
   border-bottom: 1px solid #e5e7eb;
-}
-.examples h4 {
-  margin: 8px 0;
 }
 .list {
   list-style: none;

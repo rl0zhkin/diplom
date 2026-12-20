@@ -14,7 +14,6 @@ from app.schemas import (
     Review,
     Sentiment,
     SentimentShare,
-    ThemeExamples,
     ThemeStat,
 )
 
@@ -101,7 +100,7 @@ def build_mock_product_analytics(
     summary: OwnProductSummary,
     date_from: datetime,
     date_to: datetime,
-    examples: list[ThemeExamples],
+    latest_reviews: list[Review],
 ) -> ProductAnalytics:
     """Return hardcoded mock analytics for an own product (UC-15). No real calculations."""
     stats = _MOCK_ANALYTICS.get(product.id)
@@ -140,7 +139,7 @@ def build_mock_product_analytics(
         sentiments=sentiments,
         themes=themes,
         dynamics=dynamics,
-        examples=examples,
+        latest_reviews=latest_reviews,
     )
 
 # (text, sentiment, themes, rating)

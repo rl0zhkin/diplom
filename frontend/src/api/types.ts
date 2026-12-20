@@ -23,7 +23,6 @@ export type AnalyticsSummary = Schemas['AnalyticsSummary']
 export type OwnProductSummary = Schemas['OwnProductSummary']
 export type ProductAnalytics = Schemas['ProductAnalytics']
 export type ProductDynamicsPoint = Schemas['ProductDynamicsPoint']
-export type ThemeExamples = Schemas['ThemeExamples']
 
 export type ComparisonRow = Schemas['ComparisonRow']
 export type PricePoint = Schemas['PricePoint']

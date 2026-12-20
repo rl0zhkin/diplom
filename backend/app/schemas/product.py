@@ -23,11 +23,6 @@ class ProductDynamicsPoint(BaseModel):
     average_rating: float | None = Field(default=None, ge=1, le=5)
 
 
-class ThemeExamples(BaseModel):
-    theme: str
-    reviews: list[Review]
-
-
 class ProductAnalytics(BaseModel):
     product: OwnProductSummary
     date_from: datetime
@@ -37,4 +32,4 @@ class ProductAnalytics(BaseModel):
     sentiments: list[SentimentShare]
     themes: list[ThemeStat]
     dynamics: list[ProductDynamicsPoint]
-    examples: list[ThemeExamples]
+    latest_reviews: list[Review]

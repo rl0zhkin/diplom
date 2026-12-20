@@ -12,7 +12,6 @@ from app.mock_data import (
     build_mock_data,
     build_mock_product_analytics,
     build_mock_product_summary,
-    mock_analytics_themes,
 )
 from app.schemas import (
     Marketplace,
@@ -22,7 +21,6 @@ from app.schemas import (
     Review,
     ReviewAnalysis,
     Role,
-    ThemeExamples,
     User,
 )
 
@@ -204,30 +202,25 @@ class Store:
         date_from: datetime,
         date_to: datetime,
     ) -> ProductAnalytics:
-        # Only pick mock reviews as examples for the mock themes. No real calculations.
-        examples = []
-        for theme in mock_analytics_themes(product.id)[:5]:
-            theme_reviews = sorted(
-                (
-                    r
-                    for r in self.reviews
-                    if r.product_id == product.id
-                    and r.kind == "review"
-                    and theme in r.themes
-                    and not r.suspicious
-                ),
-                key=lambda r: r.published_at,
-                reverse=True,
-            )[:3]
-            if theme_reviews:
-                examples.append(ThemeExamples(theme=theme, reviews=theme_reviews))
+        # Latest reviews of the product for the period. No real calculations.
+        latest_reviews = sorted(
+            (
+                r
+                for r in self.reviews
+                if r.product_id == product.id
+                and r.kind == "review"
+                and date_from <= r.published_at <= date_to
+            ),
+            key=lambda r: r.published_at,
+            reverse=True,
+        )[:10]
 
         return build_mock_product_analytics(
             product,
             self.product_summary(product),
             date_from,
             date_to,
-            examples,
+            latest_reviews,
         )
 
     # --- Reviews (UC-2, UC-3) ---

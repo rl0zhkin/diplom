@@ -815,8 +815,8 @@ export interface components {
             themes: components["schemas"]["ThemeStat"][];
             /** Dynamics */
             dynamics: components["schemas"]["ProductDynamicsPoint"][];
-            /** Examples */
-            examples: components["schemas"]["ThemeExamples"][];
+            /** Latest Reviews */
+            latest_reviews: components["schemas"]["Review"][];
         };
         /** ProductCreate */
         ProductCreate: {
@@ -1004,13 +1004,6 @@ export interface components {
             count: number;
             /** Share */
             share: number;
-        };
-        /** ThemeExamples */
-        ThemeExamples: {
-            /** Theme */
-            theme: string;
-            /** Reviews */
-            reviews: components["schemas"]["Review"][];
         };
         /** ThemeStat */
         ThemeStat: {
