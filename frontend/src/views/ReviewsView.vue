@@ -273,29 +273,31 @@ onMounted(async () => {
       <button class="ghost" :disabled="filters.page >= pages" @click="goToPage(filters.page + 1)">Вперёд →</button>
     </div>
 
-    <aside v-if="selected" class="detail" aria-label="Карточка отзыва">
-      <div class="toolbar">
-        <h3>Отзыв №{{ selected.id }}</h3>
-        <button class="ghost" @click="closeReview">Закрыть</button>
-      </div>
-      <p class="muted">
-        {{ selected.author ?? 'Аноним' }} · {{ formatDate(selected.published_at) }} ·
-        {{ selected.marketplace }} · {{ selected.product_name }}
-      </p>
-      <p v-if="selected.rating" class="rating">Оценка: ★ {{ selected.rating }}</p>
-      <p class="text">{{ selected.text }}</p>
-      <p v-if="selected.competitor" class="muted">Товар конкурента: {{ selected.competitor }}</p>
-      <div v-if="analysis" class="analysis">
-        <p>
-          Тональность: <strong>{{ sentimentLabels[analysis.sentiment] }}</strong>
-          (уверенность {{ Math.round(analysis.confidence * 100) }}%)
+    <div v-if="selected" class="overlay" @click.self="closeReview">
+      <aside class="dialog" role="dialog" aria-modal="true" aria-label="Карточка отзыва">
+        <div class="toolbar">
+          <h3>Отзыв №{{ selected.id }}</h3>
+          <button class="ghost" @click="closeReview">Закрыть</button>
+        </div>
+        <p class="muted">
+          {{ selected.author ?? 'Аноним' }} · {{ formatDate(selected.published_at) }} ·
+          {{ selected.marketplace }} · {{ selected.product_name }}
         </p>
-        <p>Темы: {{ analysis.themes.length ? analysis.themes.join(', ') : 'не найдены' }}</p>
-        <p v-if="analysis.suspicious" class="error">Отзыв помечен как подозрительный (спам или шаблон).</p>
-      </div>
-      <p v-else-if="detailError" class="error">{{ detailError }}</p>
-      <p v-else class="muted">Загрузка анализа…</p>
-    </aside>
+        <p v-if="selected.rating" class="rating">Оценка: ★ {{ selected.rating }}</p>
+        <p class="text">{{ selected.text }}</p>
+        <p v-if="selected.competitor" class="muted">Товар конкурента: {{ selected.competitor }}</p>
+        <div v-if="analysis" class="analysis">
+          <p>
+            Тональность: <strong>{{ sentimentLabels[analysis.sentiment] }}</strong>
+            (уверенность {{ Math.round(analysis.confidence * 100) }}%)
+          </p>
+          <p>Темы: {{ analysis.themes.length ? analysis.themes.join(', ') : 'не найдены' }}</p>
+          <p v-if="analysis.suspicious" class="error">Отзыв помечен как подозрительный (спам или шаблон).</p>
+        </div>
+        <p v-else-if="detailError" class="error">{{ detailError }}</p>
+        <p v-else class="muted">Загрузка анализа…</p>
+      </aside>
+    </div>
   </section>
 </template>
 
@@ -428,13 +430,25 @@ button.ghost:disabled {
   opacity: 0.5;
   cursor: default;
 }
-.detail {
-  position: sticky;
-  bottom: 0;
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.dialog {
   background: #fff;
   border: 2px solid #2563eb;
   border-radius: 8px;
   padding: 14px;
+  width: min(560px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  box-sizing: border-box;
 }
 .analysis {
   background: #f8fafc;
