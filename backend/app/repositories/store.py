@@ -270,12 +270,21 @@ class Store:
                 )
             )
 
+        summary = self.product_summary(product)
+        if review_date_from is None and review_date_to is None:
+            # No date filter: the period cards show the all-time values.
+            total_reviews = summary.reviews_count
+            average_rating = summary.rating
+        else:
+            total_reviews = total
+            average_rating = round(sum(ratings) / len(ratings), 2) if ratings else None
+
         return ProductAnalytics(
-            product=self.product_summary(product),
+            product=summary,
             date_from=date_from,
             date_to=date_to,
-            total_reviews=total,
-            average_rating=round(sum(ratings) / len(ratings), 2) if ratings else None,
+            total_reviews=total_reviews,
+            average_rating=average_rating,
             sentiments=sentiments,
             themes=themes,
             dynamics=dynamics,

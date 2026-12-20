@@ -19,13 +19,36 @@ const sentimentLabels: Record<Sentiment, string> = {
   negative: 'Отрицательный',
 }
 
+function parseDate(value: string): { iso: string | null; invalid: boolean } {
+  const trimmed = value.trim()
+  if (!trimmed) return { iso: null, invalid: false }
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed)
+  if (!match) return { iso: null, invalid: true }
+  const [, day, month, year] = match
+  const date = new Date(Number(year), Number(month) - 1, Number(day))
+  if (
+    date.getFullYear() !== Number(year) ||
+    date.getMonth() !== Number(month) - 1 ||
+    date.getDate() !== Number(day)
+  ) {
+    return { iso: null, invalid: true }
+  }
+  return { iso: `${year}-${month}-${day}`, invalid: false }
+}
+
 async function load() {
+  const from = parseDate(dateFrom.value)
+  const to = parseDate(dateTo.value)
+  if (from.invalid || to.invalid) {
+    error.value = 'Укажите дату в формате ДД/ММ/ГГГГ.'
+    return
+  }
   loading.value = true
   error.value = null
   try {
     const params = new URLSearchParams()
-    if (dateFrom.value) params.set('date_from', `${dateFrom.value}T00:00:00`)
-    if (dateTo.value) params.set('date_to', `${dateTo.value}T23:59:59`)
+    if (from.iso) params.set('date_from', `${from.iso}T00:00:00`)
+    if (to.iso) params.set('date_to', `${to.iso}T23:59:59`)
     analytics.value = await http.get<ProductAnalytics>(
       `/products/${props.productId}/analytics?${params.toString()}`,
     )
@@ -74,11 +97,11 @@ onMounted(load)
     <form class="period" @submit.prevent="load">
       <label>
         С даты
-        <input v-model="dateFrom" type="date" @change="load" />
+        <input v-model="dateFrom" type="text" placeholder="ДД/ММ/ГГГГ" inputmode="numeric" @change="load" />
       </label>
       <label>
-        По даты
-        <input v-model="dateTo" type="date" @change="load" />
+        По дату
+        <input v-model="dateTo" type="text" placeholder="ДД/ММ/ГГГГ" inputmode="numeric" @change="load" />
       </label>
       <button type="submit">Показать</button>
       <button type="button" class="ghost" @click="resetFilters">Сбросить фильтры</button>
