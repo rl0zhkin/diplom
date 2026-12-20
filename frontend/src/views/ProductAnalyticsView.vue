@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { ApiError, http } from '../api/client'
 import type { ProductAnalytics, Sentiment } from '../api/types'
 
@@ -19,11 +19,6 @@ const sentimentLabels: Record<Sentiment, string> = {
   negative: 'Отрицательный',
 }
 
-const maxDynamicsCount = computed(() => {
-  const counts = analytics.value?.dynamics.map((p) => p.reviews_count) ?? []
-  return counts.length ? Math.max(...counts) : 1
-})
-
 async function load() {
   loading.value = true
   error.value = null
@@ -41,12 +36,14 @@ async function load() {
   }
 }
 
-function percent(value: number): string {
-  return `${Math.round(value * 100)}%`
+function resetFilters() {
+  dateFrom.value = ''
+  dateTo.value = ''
+  load()
 }
 
-function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString('ru-RU')
+function percent(value: number): string {
+  return `${Math.round(value * 100)}%`
 }
 
 function formatDateTime(value: string): string {
@@ -84,6 +81,7 @@ onMounted(load)
         <input v-model="dateTo" type="date" @change="load" />
       </label>
       <button type="submit">Показать</button>
+      <button type="button" class="ghost" @click="resetFilters">Сбросить фильтры</button>
     </form>
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -149,34 +147,6 @@ onMounted(load)
                   <span>{{ percent(theme.negative_share) }}</span>
                 </div>
               </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <h3>Динамика по неделям</h3>
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Неделя с</th>
-              <th>Отзывов</th>
-              <th>Средний рейтинг</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="point in analytics.dynamics" :key="point.period_start">
-              <td>{{ formatDate(point.period_start) }}</td>
-              <td>
-                <div class="inline-bar">
-                  <div class="bar">
-                    <div
-                      class="bar-fill neutral"
-                      :style="{ width: `${Math.round((point.reviews_count / maxDynamicsCount) * 100)}%` }"
-                    ></div>
-                  </div>
-                  <span>{{ point.reviews_count }}</span>
-                </div>
-              </td>
-              <td>{{ formatRating(point.average_rating) }}</td>
             </tr>
           </tbody>
         </table>

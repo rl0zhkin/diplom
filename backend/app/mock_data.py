@@ -9,12 +9,8 @@ from app.schemas import (
     Marketplace,
     OwnProductSummary,
     Product,
-    ProductAnalytics,
-    ProductDynamicsPoint,
     Review,
     Sentiment,
-    SentimentShare,
-    ThemeStat,
 )
 
 Theme = str
@@ -26,46 +22,6 @@ _MOCK_PRODUCT_STATS: dict[int, tuple[float, int, int]] = {
     3: (4.5, 74, 11),
 }
 
-# Precomputed mock analytics per own product (UC-14).
-# (theme, count, share, negative_share)
-_MOCK_ANALYTICS: dict[int, dict[str, object]] = {
-    1: {
-        "total_reviews": 128,
-        "average_rating": 4.7,
-        "sentiments": [(Sentiment.POSITIVE, 96, 0.75), (Sentiment.NEUTRAL, 22, 0.17), (Sentiment.NEGATIVE, 10, 0.08)],
-        "themes": [
-            ("качество", 64, 0.5, 0.09),
-            ("доставка", 38, 0.3, 0.16),
-            ("цена", 27, 0.21, 0.22),
-            ("размер", 19, 0.15, 0.26),
-            ("упаковка", 14, 0.11, 0.14),
-        ],
-    },
-    2: {
-        "total_reviews": 96,
-        "average_rating": 4.2,
-        "sentiments": [(Sentiment.POSITIVE, 64, 0.67), (Sentiment.NEUTRAL, 21, 0.22), (Sentiment.NEGATIVE, 11, 0.11)],
-        "themes": [
-            ("качество", 48, 0.5, 0.15),
-            ("цена", 29, 0.3, 0.24),
-            ("доставка", 22, 0.23, 0.18),
-            ("комфорт", 17, 0.18, 0.12),
-            ("упаковка", 11, 0.11, 0.09),
-        ],
-    },
-    3: {
-        "total_reviews": 74,
-        "average_rating": 4.5,
-        "sentiments": [(Sentiment.POSITIVE, 55, 0.74), (Sentiment.NEUTRAL, 12, 0.16), (Sentiment.NEGATIVE, 7, 0.1)],
-        "themes": [
-            ("качество", 41, 0.55, 0.1),
-            ("доставка", 19, 0.26, 0.16),
-            ("упаковка", 13, 0.18, 0.08),
-            ("цена", 12, 0.16, 0.25),
-            ("брак", 6, 0.08, 0.83),
-        ],
-    },
-}
 
 
 def build_mock_product_summary(
@@ -86,78 +42,6 @@ def build_mock_product_summary(
         last_review_at=last_review_at,
     )
 
-
-def mock_analytics_themes(product_id: int) -> list[str]:
-    """Return mock theme names for the top themes of an own product."""
-    stats = _MOCK_ANALYTICS.get(product_id)
-    if stats is None:
-        return []
-    return [theme for theme, *_ in stats["themes"]]
-
-
-def build_mock_product_analytics(
-    product: Product,
-    summary: OwnProductSummary,
-    date_from: datetime,
-    date_to: datetime,
-    reviews: list[Review],
-) -> ProductAnalytics:
-    """Return hardcoded mock analytics for an own product (UC-14). No real calculations."""
-    stats = _MOCK_ANALYTICS.get(product.id)
-    if stats is None:
-        stats = {"total_reviews": 0, "average_rating": None, "sentiments": [], "themes": []}
-
-    sentiments = [
-        SentimentShare(sentiment=sentiment, count=count, share=share)
-        for sentiment, count, share in stats["sentiments"]
-    ]
-    themes = [
-        ThemeStat(theme=theme, count=count, share=share, negative_share=negative_share)
-        for theme, count, share, negative_share in stats["themes"]
-    ]
-
-    # Mock cards for the period: fixed values for 90 days and longer,
-    # deterministic mock values for shorter custom periods.
-    base_total = stats["total_reviews"]
-    base_rating = stats["average_rating"]
-    days = max(1, (date_to - date_from).days + 1)
-    if days >= 90 or base_total == 0:
-        total_reviews = base_total
-        average_rating = base_rating
-    else:
-        period_rng = random.Random(f"{product.id}:{date_from.date()}:{date_to.date()}")
-        total_reviews = max(1, min(base_total, round(base_total * days / 90 * period_rng.uniform(0.8, 1.2))))
-        average_rating = (
-            round(max(1.0, min(5.0, base_rating + period_rng.uniform(-0.4, 0.4))), 2)
-            if base_rating is not None
-            else None
-        )
-
-    # Mock weekly dynamics: deterministic values for the requested period.
-    rng = random.Random(1000 + product.id)
-    first_day = date_from.astimezone(timezone.utc).date()
-    week_start = first_day - timedelta(days=first_day.weekday())
-    weeks = min(13, max(1, (date_to - date_from).days // 7 + 1))
-    dynamics = [
-        ProductDynamicsPoint(
-            period_start=week_start + timedelta(weeks=index),
-            reviews_count=rng.randint(4, 18),
-            average_rating=round(rng.uniform(3.8, 4.9), 2),
-        )
-        for index in range(weeks)
-    ]
-
-    return ProductAnalytics(
-        product=summary,
-        date_from=date_from,
-        date_to=date_to,
-        total_reviews=total_reviews,
-        average_rating=average_rating,
-        sentiments=sentiments,
-        themes=themes,
-        dynamics=dynamics,
-        reviews=reviews,
-    )
 
 # (text, sentiment, themes, rating)
 _REVIEW_TEMPLATES: list[tuple[str, Sentiment, list[Theme], int]] = [

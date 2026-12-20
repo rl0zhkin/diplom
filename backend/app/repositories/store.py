@@ -6,21 +6,21 @@ import hashlib
 import secrets
 import threading
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
-from app.mock_data import (
-    build_mock_data,
-    build_mock_product_analytics,
-    build_mock_product_summary,
-)
+from app.mock_data import build_mock_data, build_mock_product_summary
 from app.schemas import (
     Marketplace,
     OwnProductSummary,
     Product,
     ProductAnalytics,
+    ProductDynamicsPoint,
     Review,
     ReviewAnalysis,
     Role,
+    Sentiment,
+    SentimentShare,
+    ThemeStat,
     User,
 )
 
@@ -204,8 +204,8 @@ class Store:
         review_date_from: datetime | None = None,
         review_date_to: datetime | None = None,
     ) -> ProductAnalytics:
-        # All product reviews, or only the ones in the date filter. No real calculations.
-        reviews = sorted(
+        # Aggregate only the mock reviews in the filter: all or by date.
+        items = sorted(
             (
                 r
                 for r in self.reviews
@@ -217,13 +217,69 @@ class Store:
             key=lambda r: r.published_at,
             reverse=True,
         )
+        total = len(items)
+        ratings = [r.rating for r in items if r.rating is not None]
 
-        return build_mock_product_analytics(
-            product,
-            self.product_summary(product),
-            date_from,
-            date_to,
-            reviews,
+        sentiment_order = (Sentiment.POSITIVE, Sentiment.NEUTRAL, Sentiment.NEGATIVE)
+        sentiment_counts = {s: 0 for s in sentiment_order}
+        for r in items:
+            sentiment_counts[r.sentiment or Sentiment.NEUTRAL] += 1
+        sentiments = [
+            SentimentShare(
+                sentiment=s,
+                count=sentiment_counts[s],
+                share=round(sentiment_counts[s] / total, 4) if total else 0.0,
+            )
+            for s in sentiment_order
+        ]
+
+        theme_totals: dict[str, int] = {}
+        theme_negatives: dict[str, int] = {}
+        for r in items:
+            for theme in r.themes:
+                if theme in {"спам", "вопрос"}:
+                    continue
+                theme_totals[theme] = theme_totals.get(theme, 0) + 1
+                if r.sentiment == Sentiment.NEGATIVE:
+                    theme_negatives[theme] = theme_negatives.get(theme, 0) + 1
+        ordered_themes = sorted(theme_totals, key=lambda t: (-theme_totals[t], t))
+        themes = [
+            ThemeStat(
+                theme=theme,
+                count=theme_totals[theme],
+                share=round(theme_totals[theme] / total, 4) if total else 0.0,
+                negative_share=round(theme_negatives.get(theme, 0) / theme_totals[theme], 4),
+            )
+            for theme in ordered_themes
+        ]
+
+        buckets: dict[date, list[Review]] = {}
+        for r in items:
+            day = r.published_at.astimezone(timezone.utc).date()
+            week_start = day - timedelta(days=day.weekday())
+            buckets.setdefault(week_start, []).append(r)
+        dynamics = []
+        for week_start in sorted(buckets):
+            bucket = buckets[week_start]
+            bucket_ratings = [r.rating for r in bucket if r.rating is not None]
+            dynamics.append(
+                ProductDynamicsPoint(
+                    period_start=week_start,
+                    reviews_count=len(bucket),
+                    average_rating=round(sum(bucket_ratings) / len(bucket_ratings), 2) if bucket_ratings else None,
+                )
+            )
+
+        return ProductAnalytics(
+            product=self.product_summary(product),
+            date_from=date_from,
+            date_to=date_to,
+            total_reviews=total,
+            average_rating=round(sum(ratings) / len(ratings), 2) if ratings else None,
+            sentiments=sentiments,
+            themes=themes,
+            dynamics=dynamics,
+            reviews=items,
         )
 
     # --- Reviews (UC-2, UC-3) ---
