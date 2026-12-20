@@ -116,6 +116,23 @@ def build_mock_product_analytics(
         for theme, count, share, negative_share in stats["themes"]
     ]
 
+    # Mock cards for the period: fixed values for 90 days and longer,
+    # deterministic mock values for shorter custom periods.
+    base_total = stats["total_reviews"]
+    base_rating = stats["average_rating"]
+    days = max(1, (date_to - date_from).days + 1)
+    if days >= 90 or base_total == 0:
+        total_reviews = base_total
+        average_rating = base_rating
+    else:
+        period_rng = random.Random(f"{product.id}:{date_from.date()}:{date_to.date()}")
+        total_reviews = max(1, min(base_total, round(base_total * days / 90 * period_rng.uniform(0.8, 1.2))))
+        average_rating = (
+            round(max(1.0, min(5.0, base_rating + period_rng.uniform(-0.4, 0.4))), 2)
+            if base_rating is not None
+            else None
+        )
+
     # Mock weekly dynamics: deterministic values for the requested period.
     rng = random.Random(1000 + product.id)
     first_day = date_from.astimezone(timezone.utc).date()
@@ -134,8 +151,8 @@ def build_mock_product_analytics(
         product=summary,
         date_from=date_from,
         date_to=date_to,
-        total_reviews=stats["total_reviews"],
-        average_rating=stats["average_rating"],
+        total_reviews=total_reviews,
+        average_rating=average_rating,
         sentiments=sentiments,
         themes=themes,
         dynamics=dynamics,
