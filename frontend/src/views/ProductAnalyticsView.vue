@@ -87,7 +87,6 @@ onMounted(load)
         По дату
         <DatePicker :model-value="dateTo" @update:model-value="onDateChange('to', $event)" />
       </label>
-      <button type="submit">Показать</button>
       <button type="button" class="ghost" @click="resetFilters">Сбросить фильтры</button>
     </form>
 
