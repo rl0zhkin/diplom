@@ -62,6 +62,11 @@ def list_reviews(
     """List reviews and questions with filters (UC-2, UC-3)."""
     if sort not in ALLOWED_SORT:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Недопустимое поле сортировки.")
+    if date_from is not None and date_to is not None and _as_utc(date_from) > _as_utc(date_to):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Дата начала периода позже даты окончания.",
+        )
 
     items = store.reviews
 

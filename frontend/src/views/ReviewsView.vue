@@ -48,6 +48,10 @@ function onSearchInput() {
 }
 
 function applyFilters() {
+  if (filters.date_from && filters.date_to && filters.date_from > filters.date_to) {
+    error.value = 'Дата начала периода позже даты окончания. Измените даты.'
+    return
+  }
   filters.page = 1
   void load()
 }
