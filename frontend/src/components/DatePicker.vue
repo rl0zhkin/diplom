@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = defineProps<{ modelValue: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
+const root = ref<HTMLElement | null>(null)
 const open = ref(false)
 const viewYear = ref(new Date().getFullYear())
 const viewMonth = ref(new Date().getMonth())
@@ -50,6 +51,17 @@ function toggle() {
   open.value = !open.value
 }
 
+function onDocumentClick(event: MouseEvent) {
+  if (!open.value) return
+  const target = event.target as Node | null
+  if (root.value && target && !root.value.contains(target)) {
+    open.value = false
+  }
+}
+
+onMounted(() => document.addEventListener('mousedown', onDocumentClick))
+onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentClick))
+
 function prevMonth() {
   if (viewMonth.value === 0) {
     viewMonth.value = 11
@@ -86,14 +98,13 @@ function clear() {
 </script>
 
 <template>
-  <div class="date-picker">
+  <div ref="root" class="date-picker">
     <button type="button" class="date-field" :class="{ placeholder: !modelValue }" @click="toggle">
       {{ display || 'ДД/ММ/ГГГГ' }}
       <span class="icon">📅</span>
     </button>
 
     <template v-if="open">
-      <div class="backdrop" @click="open = false"></div>
       <div class="popup">
         <div class="popup-head">
           <button type="button" class="nav" @click="prevMonth">‹</button>
@@ -151,11 +162,6 @@ function clear() {
 .icon {
   font-size: 13px;
   color: #6b7280;
-}
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
 }
 .popup {
   position: absolute;
