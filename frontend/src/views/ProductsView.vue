@@ -64,20 +64,16 @@ onMounted(load)
           <th>Отзывы</th>
           <th>Вопросы</th>
           <th>Последний отзыв</th>
-          <th></th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="product in products" :key="product.id">
+        <tr v-for="product in products" :key="product.id" class="clickable" @click="openAnalytics(product.id)">
           <td>{{ product.name }}</td>
           <td>{{ product.marketplace }}</td>
           <td>{{ formatRating(product.rating) }}</td>
           <td>{{ product.reviews_count }}</td>
           <td>{{ product.questions_count }}</td>
           <td>{{ formatDate(product.last_review_at) }}</td>
-          <td>
-            <button class="ghost" @click="openAnalytics(product.id)">Подробная аналитика</button>
-          </td>
         </tr>
       </tbody>
     </table>
@@ -116,6 +112,12 @@ button.ghost {
   text-align: left;
   padding: 8px 10px;
   border-bottom: 1px solid #e5e7eb;
+}
+.clickable {
+  cursor: pointer;
+}
+.clickable:hover {
+  background: #f3f4f6;
 }
 .error {
   color: #b91c1c;
