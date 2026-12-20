@@ -22,3 +22,19 @@ class Review(BaseModel):
     sentiment: Sentiment | None = None
     themes: list[str] = Field(default_factory=list)
     suspicious: bool = False
+    product_name: str
+    marketplace: str
+    competitor: str | None = Field(default=None, description="Competitor product name, if the review is not about an own product")
+
+
+class ProductOption(BaseModel):
+    id: int
+    name: str
+    own: bool
+    marketplace: str
+
+
+class ReviewFilterOptions(BaseModel):
+    products: list[ProductOption]
+    marketplaces: list[str]
+    themes: list[str]

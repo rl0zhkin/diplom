@@ -36,7 +36,7 @@
           "auth"
         ],
         "summary": "Login",
-        "description": "Authenticate by login and password (UC-1). TODO: implement.",
+        "description": "Authenticate by login and password (UC-1).",
         "operationId": "login_api_auth_login_post",
         "requestBody": {
           "content": {
@@ -72,13 +72,40 @@
         }
       }
     },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "description": "Close the current session (UC-1).",
+        "operationId": "logout_api_auth_logout_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/auth/me": {
       "get": {
         "tags": [
           "auth"
         ],
         "summary": "Me",
-        "description": "Return the current user (UC-1). TODO: implement.",
+        "description": "Return the current user (UC-1).",
         "operationId": "me_api_auth_me_get",
         "responses": {
           "200": {
@@ -99,13 +126,40 @@
         ]
       }
     },
+    "/api/reviews/options": {
+      "get": {
+        "tags": [
+          "reviews"
+        ],
+        "summary": "Review Filter Options",
+        "description": "Return values for the review filter controls (UC-3).",
+        "operationId": "review_filter_options_api_reviews_options_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewFilterOptions"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/reviews": {
       "get": {
         "tags": [
           "reviews"
         ],
         "summary": "List Reviews",
-        "description": "List reviews and questions with filters (UC-2, UC-3). TODO: implement.",
+        "description": "List reviews and questions with filters (UC-2, UC-3).",
         "operationId": "list_reviews_api_reviews_get",
         "security": [
           {
@@ -142,8 +196,44 @@
                   "type": "null"
                 }
               ],
+              "description": "Competitor product id",
               "title": "Competitor Id"
+            },
+            "description": "Competitor product id"
+          },
+          {
+            "name": "marketplace",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Marketplace"
             }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "review or question",
+              "title": "Kind"
+            },
+            "description": "review or question"
           },
           {
             "name": "sentiment",
@@ -212,6 +302,22 @@
             }
           },
           {
+            "name": "suspicious",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Suspicious"
+            }
+          },
+          {
             "name": "q",
             "in": "query",
             "required": false,
@@ -228,6 +334,18 @@
               "title": "Q"
             },
             "description": "Text search"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort field: -published_at, published_at, -rating, rating",
+              "default": "-published_at",
+              "title": "Sort"
+            },
+            "description": "Sort field: -published_at, published_at, -rating, rating"
           },
           {
             "name": "page",
@@ -277,13 +395,61 @@
         }
       }
     },
+    "/api/reviews/{review_id}": {
+      "get": {
+        "tags": [
+          "reviews"
+        ],
+        "summary": "Get Review",
+        "description": "Return one review or question (UC-2).",
+        "operationId": "get_review_api_reviews__review_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/reviews/{review_id}/analysis": {
       "get": {
         "tags": [
           "reviews"
         ],
         "summary": "Get Review Analysis",
-        "description": "Return sentiment and themes of one review (UC-4). TODO: implement.",
+        "description": "Return sentiment and themes of one review (UC-4).",
         "operationId": "get_review_analysis_api_reviews__review_id__analysis_get",
         "security": [
           {
@@ -308,6 +474,119 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReviewAnalysis"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "List Own Products",
+        "description": "List the seller own products (UC-14).",
+        "operationId": "list_own_products_api_products_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OwnProductSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Own Products Api Products Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/products/{product_id}/analytics": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Get Product Analytics",
+        "description": "Detailed analytics of one own product for a period (UC-15).",
+        "operationId": "get_product_analytics_api_products__product_id__analytics_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "product_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Product Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductAnalytics"
                 }
               }
             }
@@ -859,7 +1138,7 @@
           "admin"
         ],
         "summary": "List Users",
-        "description": "List users (UC-8). TODO: implement.",
+        "description": "List users (UC-8).",
         "operationId": "list_users_api_admin_users_get",
         "responses": {
           "200": {
@@ -888,7 +1167,7 @@
           "admin"
         ],
         "summary": "Create User",
-        "description": "Create a user (UC-8). TODO: implement.",
+        "description": "Create a user (UC-8).",
         "operationId": "create_user_api_admin_users_post",
         "requestBody": {
           "content": {
@@ -935,7 +1214,7 @@
           "admin"
         ],
         "summary": "Update User",
-        "description": "Change role, block or unblock a user (UC-8). TODO: implement.",
+        "description": "Change role, block or unblock a user (UC-8).",
         "operationId": "update_user_api_admin_users__user_id__patch",
         "security": [
           {
@@ -973,6 +1252,45 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Delete User",
+        "description": "Delete a user (UC-8).",
+        "operationId": "delete_user_api_admin_users__user_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -1485,6 +1803,20 @@
         ],
         "title": "MarketplaceCreate"
       },
+      "Message": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "Message",
+        "description": "Simple text response."
+      },
       "MonitoringRule": {
         "properties": {
           "id": {
@@ -1688,6 +2020,71 @@
         "type": "object",
         "title": "NotificationRuleUpdate"
       },
+      "OwnProductSummary": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "marketplace": {
+            "type": "string",
+            "title": "Marketplace"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "reviews_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Reviews Count"
+          },
+          "questions_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Questions Count"
+          },
+          "last_review_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Review At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "marketplace",
+          "url",
+          "reviews_count",
+          "questions_count"
+        ],
+        "title": "OwnProductSummary"
+      },
       "Page_Review_": {
         "properties": {
           "items": {
@@ -1790,6 +2187,81 @@
         ],
         "title": "Product"
       },
+      "ProductAnalytics": {
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/OwnProductSummary"
+          },
+          "date_from": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date From"
+          },
+          "date_to": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date To"
+          },
+          "total_reviews": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Reviews"
+          },
+          "average_rating": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Rating"
+          },
+          "sentiments": {
+            "items": {
+              "$ref": "#/components/schemas/SentimentShare"
+            },
+            "type": "array",
+            "title": "Sentiments"
+          },
+          "themes": {
+            "items": {
+              "$ref": "#/components/schemas/ThemeStat"
+            },
+            "type": "array",
+            "title": "Themes"
+          },
+          "dynamics": {
+            "items": {
+              "$ref": "#/components/schemas/ProductDynamicsPoint"
+            },
+            "type": "array",
+            "title": "Dynamics"
+          },
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/ThemeExamples"
+            },
+            "type": "array",
+            "title": "Examples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product",
+          "date_from",
+          "date_to",
+          "total_reviews",
+          "sentiments",
+          "themes",
+          "dynamics",
+          "examples"
+        ],
+        "title": "ProductAnalytics"
+      },
       "ProductCreate": {
         "properties": {
           "marketplace_id": {
@@ -1837,6 +2309,67 @@
           "url"
         ],
         "title": "ProductCreate"
+      },
+      "ProductDynamicsPoint": {
+        "properties": {
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "reviews_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Reviews Count"
+          },
+          "average_rating": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Rating"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period_start",
+          "reviews_count"
+        ],
+        "title": "ProductDynamicsPoint"
+      },
+      "ProductOption": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "own": {
+            "type": "boolean",
+            "title": "Own"
+          },
+          "marketplace": {
+            "type": "string",
+            "title": "Marketplace"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "own",
+          "marketplace"
+        ],
+        "title": "ProductOption"
       },
       "ReportFormat": {
         "type": "string",
@@ -2023,6 +2556,26 @@
             "type": "boolean",
             "title": "Suspicious",
             "default": false
+          },
+          "product_name": {
+            "type": "string",
+            "title": "Product Name"
+          },
+          "marketplace": {
+            "type": "string",
+            "title": "Marketplace"
+          },
+          "competitor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Competitor",
+            "description": "Competitor product name, if the review is not about an own product"
           }
         },
         "type": "object",
@@ -2032,7 +2585,9 @@
           "external_id",
           "kind",
           "text",
-          "published_at"
+          "published_at",
+          "product_name",
+          "marketplace"
         ],
         "title": "Review"
       },
@@ -2079,6 +2634,38 @@
         ],
         "title": "ReviewAnalysis"
       },
+      "ReviewFilterOptions": {
+        "properties": {
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductOption"
+            },
+            "type": "array",
+            "title": "Products"
+          },
+          "marketplaces": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Marketplaces"
+          },
+          "themes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Themes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "products",
+          "marketplaces",
+          "themes"
+        ],
+        "title": "ReviewFilterOptions"
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -2120,6 +2707,27 @@
           "share"
         ],
         "title": "SentimentShare"
+      },
+      "ThemeExamples": {
+        "properties": {
+          "theme": {
+            "type": "string",
+            "title": "Theme"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            },
+            "type": "array",
+            "title": "Reviews"
+          }
+        },
+        "type": "object",
+        "required": [
+          "theme",
+          "reviews"
+        ],
+        "title": "ThemeExamples"
       },
       "ThemeStat": {
         "properties": {

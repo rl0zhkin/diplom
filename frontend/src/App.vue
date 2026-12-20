@@ -1,48 +1,136 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { http } from './api/client'
-import type { Review, ReviewPage } from './api/types'
+import type { User } from './api/types'
+import LoginView from './views/LoginView.vue'
+import ProductsView from './views/ProductsView.vue'
+import ReviewsView from './views/ReviewsView.vue'
+import UsersView from './views/UsersView.vue'
 
-const sections = [
-  'Dashboard',
-  'Отзывы и вопросы',
-  'Анализ отзывов',
-  'Анализ конкурентов',
-  'Тренды и аномалии',
-  'Отчёты',
-  'Администрирование',
-]
+type Tab = 'reviews' | 'products' | 'users'
 
-const health = ref<'loading' | 'ok' | 'error'>('loading')
-const reviews = ref<Review[]>([])
-const error = ref<string | null>(null)
+const user = ref<User | null>(null)
+const ready = ref(false)
+const tab = ref<Tab>('reviews')
+
+const isAdmin = computed(() => user.value?.role === 'admin')
+const roleLabel = computed(() => (isAdmin.value ? 'Администратор' : 'Пользователь'))
 
 onMounted(async () => {
-  try {
-    await http.get<{ status: string }>('/health')
-    health.value = 'ok'
-  } catch {
-    health.value = 'error'
+  if (localStorage.getItem('access_token')) {
+    try {
+      user.value = await http.get<User>('/auth/me')
+    } catch {
+      localStorage.removeItem('access_token')
+    }
   }
-  try {
-    const page = await http.get<ReviewPage>('/reviews?page=1&size=20')
-    reviews.value = page.items
-  } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Ошибка запроса'
-  }
+  ready.value = true
 })
+
+function onLoggedIn(loggedIn: User) {
+  user.value = loggedIn
+  tab.value = 'reviews'
+}
+
+async function logout() {
+  try {
+    await http.post('/auth/logout')
+  } catch {
+    // Session may already be expired.
+  }
+  localStorage.removeItem('access_token')
+  user.value = null
+  tab.value = 'reviews'
+}
 </script>
 
 <template>
-  <main>
-    <h1>Мониторинг отзывов и конкурентов на маркетплейсах</h1>
-    <p>API: {{ health }}</p>
+  <div v-if="!ready" class="center">Загрузка…</div>
+  <LoginView v-else-if="!user" @logged-in="onLoggedIn" />
+  <div v-else class="app">
+    <header>
+      <strong>Мониторинг отзывов и конкурентов</strong>
+      <div class="account">
+        <span>{{ user.login }} · {{ roleLabel }}</span>
+        <button class="ghost" @click="logout">Выйти</button>
+      </div>
+    </header>
     <nav>
-      <ul>
-        <li v-for="section in sections" :key="section">{{ section }}</li>
-      </ul>
+      <button :class="{ active: tab === 'reviews' }" @click="tab = 'reviews'">Отзывы и вопросы</button>
+      <button :class="{ active: tab === 'products' }" @click="tab = 'products'">Мои товары</button>
+      <button v-if="isAdmin" :class="{ active: tab === 'users' }" @click="tab = 'users'">Пользователи</button>
     </nav>
-    <p v-if="error">Отзывы: {{ error }}</p>
-    <p v-else>Загружено отзывов: {{ reviews.length }}</p>
-  </main>
+    <main>
+      <ReviewsView v-if="tab === 'reviews'" />
+      <ProductsView v-else-if="tab === 'products'" />
+      <UsersView v-else-if="isAdmin && tab === 'users'" :current-user-id="user.id" />
+    </main>
+  </div>
 </template>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  background: #f3f5f8;
+  color: #111827;
+}
+</style>
+
+<style scoped>
+.center {
+  padding: 40px;
+  text-align: center;
+}
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #374151;
+}
+nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #d9dee5;
+}
+nav button {
+  padding: 8px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-size: 14px;
+  cursor: pointer;
+  color: #4b5563;
+}
+nav button.active {
+  border-bottom-color: #2563eb;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+button.ghost {
+  padding: 6px 12px;
+  border: 1px solid #c3cad4;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+</style>

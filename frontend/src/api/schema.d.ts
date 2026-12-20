@@ -32,9 +32,29 @@ export interface paths {
         put?: never;
         /**
          * Login
-         * @description Authenticate by login and password (UC-1). TODO: implement.
+         * @description Authenticate by login and password (UC-1).
          */
         post: operations["login_api_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Logout
+         * @description Close the current session (UC-1).
+         */
+        post: operations["logout_api_auth_logout_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -50,9 +70,29 @@ export interface paths {
         };
         /**
          * Me
-         * @description Return the current user (UC-1). TODO: implement.
+         * @description Return the current user (UC-1).
          */
         get: operations["me_api_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Review Filter Options
+         * @description Return values for the review filter controls (UC-3).
+         */
+        get: operations["review_filter_options_api_reviews_options_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -70,9 +110,29 @@ export interface paths {
         };
         /**
          * List Reviews
-         * @description List reviews and questions with filters (UC-2, UC-3). TODO: implement.
+         * @description List reviews and questions with filters (UC-2, UC-3).
          */
         get: operations["list_reviews_api_reviews_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/{review_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Review
+         * @description Return one review or question (UC-2).
+         */
+        get: operations["get_review_api_reviews__review_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -90,9 +150,49 @@ export interface paths {
         };
         /**
          * Get Review Analysis
-         * @description Return sentiment and themes of one review (UC-4). TODO: implement.
+         * @description Return sentiment and themes of one review (UC-4).
          */
         get: operations["get_review_analysis_api_reviews__review_id__analysis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Own Products
+         * @description List the seller own products (UC-14).
+         */
+        get: operations["list_own_products_api_products_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products/{product_id}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Product Analytics
+         * @description Detailed analytics of one own product for a period (UC-15).
+         */
+        get: operations["get_product_analytics_api_products__product_id__analytics_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -310,13 +410,13 @@ export interface paths {
         };
         /**
          * List Users
-         * @description List users (UC-8). TODO: implement.
+         * @description List users (UC-8).
          */
         get: operations["list_users_api_admin_users_get"];
         put?: never;
         /**
          * Create User
-         * @description Create a user (UC-8). TODO: implement.
+         * @description Create a user (UC-8).
          */
         post: operations["create_user_api_admin_users_post"];
         delete?: never;
@@ -335,12 +435,16 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete User
+         * @description Delete a user (UC-8).
+         */
+        delete: operations["delete_user_api_admin_users__user_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update User
-         * @description Change role, block or unblock a user (UC-8). TODO: implement.
+         * @description Change role, block or unblock a user (UC-8).
          */
         patch: operations["update_user_api_admin_users__user_id__patch"];
         trace?: never;
@@ -533,6 +637,14 @@ export interface components {
              */
             active: boolean;
         };
+        /**
+         * Message
+         * @description Simple text response.
+         */
+        Message: {
+            /** Message */
+            message: string;
+        };
         /** MonitoringRule */
         MonitoringRule: {
             /** Id */
@@ -615,6 +727,25 @@ export interface components {
             /** Enabled */
             enabled?: boolean | null;
         };
+        /** OwnProductSummary */
+        OwnProductSummary: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Marketplace */
+            marketplace: string;
+            /** Url */
+            url: string;
+            /** Rating */
+            rating?: number | null;
+            /** Reviews Count */
+            reviews_count: number;
+            /** Questions Count */
+            questions_count: number;
+            /** Last Review At */
+            last_review_at?: string | null;
+        };
         /** Page[Review] */
         Page_Review_: {
             /** Items */
@@ -661,6 +792,32 @@ export interface components {
              */
             active: boolean;
         };
+        /** ProductAnalytics */
+        ProductAnalytics: {
+            product: components["schemas"]["OwnProductSummary"];
+            /**
+             * Date From
+             * Format: date-time
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date-time
+             */
+            date_to: string;
+            /** Total Reviews */
+            total_reviews: number;
+            /** Average Rating */
+            average_rating?: number | null;
+            /** Sentiments */
+            sentiments: components["schemas"]["SentimentShare"][];
+            /** Themes */
+            themes: components["schemas"]["ThemeStat"][];
+            /** Dynamics */
+            dynamics: components["schemas"]["ProductDynamicsPoint"][];
+            /** Examples */
+            examples: components["schemas"]["ThemeExamples"][];
+        };
         /** ProductCreate */
         ProductCreate: {
             /** Marketplace Id */
@@ -681,6 +838,29 @@ export interface components {
              * @default true
              */
             active: boolean;
+        };
+        /** ProductDynamicsPoint */
+        ProductDynamicsPoint: {
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /** Reviews Count */
+            reviews_count: number;
+            /** Average Rating */
+            average_rating?: number | null;
+        };
+        /** ProductOption */
+        ProductOption: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Own */
+            own: boolean;
+            /** Marketplace */
+            marketplace: string;
         };
         /**
          * ReportFormat
@@ -768,6 +948,15 @@ export interface components {
              * @default false
              */
             suspicious: boolean;
+            /** Product Name */
+            product_name: string;
+            /** Marketplace */
+            marketplace: string;
+            /**
+             * Competitor
+             * @description Competitor product name, if the review is not about an own product
+             */
+            competitor?: string | null;
         };
         /** ReviewAnalysis */
         ReviewAnalysis: {
@@ -789,6 +978,15 @@ export interface components {
              */
             analyzed_at: string;
         };
+        /** ReviewFilterOptions */
+        ReviewFilterOptions: {
+            /** Products */
+            products: components["schemas"]["ProductOption"][];
+            /** Marketplaces */
+            marketplaces: string[];
+            /** Themes */
+            themes: string[];
+        };
         /**
          * Role
          * @enum {string}
@@ -806,6 +1004,13 @@ export interface components {
             count: number;
             /** Share */
             share: number;
+        };
+        /** ThemeExamples */
+        ThemeExamples: {
+            /** Theme */
+            theme: string;
+            /** Reviews */
+            reviews: components["schemas"]["Review"][];
         };
         /** ThemeStat */
         ThemeStat: {
@@ -967,6 +1172,26 @@ export interface operations {
             };
         };
     };
+    logout_api_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+        };
+    };
     me_api_auth_me_get: {
         parameters: {
             query?: never;
@@ -987,17 +1212,44 @@ export interface operations {
             };
         };
     };
+    review_filter_options_api_reviews_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewFilterOptions"];
+                };
+            };
+        };
+    };
     list_reviews_api_reviews_get: {
         parameters: {
             query?: {
                 product_id?: number | null;
+                /** @description Competitor product id */
                 competitor_id?: number | null;
+                marketplace?: string | null;
+                /** @description review or question */
+                kind?: string | null;
                 sentiment?: components["schemas"]["Sentiment"] | null;
                 theme?: string | null;
                 date_from?: string | null;
                 date_to?: string | null;
+                suspicious?: boolean | null;
                 /** @description Text search */
                 q?: string | null;
+                /** @description Sort field: -published_at, published_at, -rating, rating */
+                sort?: string;
                 page?: number;
                 size?: number;
             };
@@ -1014,6 +1266,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_Review_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_review_api_reviews__review_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
                 };
             };
             /** @description Validation Error */
@@ -1045,6 +1328,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewAnalysis"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_own_products_api_products_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnProductSummary"][];
+                };
+            };
+        };
+    };
+    get_product_analytics_api_products__product_id__analytics_get: {
+        parameters: {
+            query?: {
+                date_from?: string | null;
+                date_to?: string | null;
+            };
+            header?: never;
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductAnalytics"];
                 };
             };
             /** @description Validation Error */
@@ -1396,6 +1733,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["User"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_user_api_admin_users__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

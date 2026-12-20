@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from app.api.deps import require_role
+from app.repositories.store import ConflictError, NotFoundError, store
 from app.schemas import (
     Marketplace,
     MarketplaceCreate,
@@ -21,20 +22,52 @@ admin_only = [Depends(require_role(Role.ADMIN))]
 # --- Users (UC-8) ---
 @router.get("/users", response_model=list[User], dependencies=admin_only)
 def list_users() -> list[User]:
-    """List users (UC-8). TODO: implement."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+    """List users (UC-8)."""
+    return store.list_users()
 
 
 @router.post("/users", response_model=User, status_code=status.HTTP_201_CREATED, dependencies=admin_only)
-def create_user(payload: UserCreate) -> User:
-    """Create a user (UC-8). TODO: implement."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+def create_user(payload: UserCreate, admin: User = Depends(require_role(Role.ADMIN))) -> User:
+    """Create a user (UC-8)."""
+    try:
+        return store.create_user(payload.login, payload.password, payload.role)
+    except ConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
 
 @router.patch("/users/{user_id}", response_model=User, dependencies=admin_only)
-def update_user(user_id: int, payload: UserUpdate) -> User:
-    """Change role, block or unblock a user (UC-8). TODO: implement."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
+def update_user(
+    user_id: int,
+    payload: UserUpdate,
+    admin: User = Depends(require_role(Role.ADMIN)),
+) -> User:
+    """Change role, block or unblock a user (UC-8)."""
+    if user_id == admin.id and (payload.active is False or payload.role == Role.USER):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Нельзя заблокировать или лишить прав самого себя.",
+        )
+    try:
+        return store.update_user(
+            user_id,
+            role=payload.role,
+            active=payload.active,
+            password=payload.password,
+        )
+    except NotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=admin_only)
+def delete_user(user_id: int, admin: User = Depends(require_role(Role.ADMIN))) -> Response:
+    """Delete a user (UC-8)."""
+    if user_id == admin.id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Нельзя удалить самого себя.")
+    try:
+        store.delete_user(user_id)
+    except NotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # --- Data sources and monitoring rules (UC-7) ---
